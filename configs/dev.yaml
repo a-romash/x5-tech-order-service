@@ -1,0 +1,19 @@
+log_level: info
+http:
+  address: ":8080"
+  read_timeout: 5s
+  write_timeout: 10s
+  idle_timeout: 60s
+grpc_address: ":9090"
+admin_address: ":8081"
+postgres:
+  host: postgres
+  port: 5432
+  max_conns: 10
+  min_conns: 2
+  connect_timeout: 5s
+  query_timeout: 3s
+worker:
+  count: 4
+  queue_size: 100
+shutdown_timeout: 15s

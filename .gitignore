@@ -1,6 +1,5 @@
 .DS_Store
 /coverage.out
-/api
 /bin/
 .env
 

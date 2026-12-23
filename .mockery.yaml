@@ -1,0 +1,12 @@
+with-expecter: true
+disable-version-string: true
+resolve-type-alias: false
+issue-845-fix: true
+dir: internal/service/mocks
+outpkg: mocks
+filename: "{{.InterfaceName}}.go"
+packages:
+  example.com/order-service/internal/service:
+    interfaces:
+      Repository:
+      Receipts:

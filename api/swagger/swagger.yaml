@@ -1,0 +1,287 @@
+basePath: /
+definitions:
+  dto.CreateOrderInput:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.Item'
+        type: array
+    required:
+    - items
+    type: object
+  dto.Item:
+    properties:
+      name:
+        example: Keyboard
+        minLength: 1
+        type: string
+      price:
+        example: 500
+        minimum: 1
+        type: integer
+      quantity:
+        example: 2
+        minimum: 1
+        type: integer
+    required:
+    - name
+    - price
+    - quantity
+    type: object
+  dto.Order:
+    properties:
+      created_at:
+        type: string
+      id:
+        format: uuid
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/dto.Item'
+        type: array
+      status:
+        enum:
+        - new
+        - processing
+        - completed
+        - cancelled
+        type: string
+      total_price:
+        type: integer
+    type: object
+  dto.StatusChange:
+    properties:
+      changed_at:
+        type: string
+      status:
+        type: string
+    type: object
+  dto.UpdateStatusInput:
+    properties:
+      status:
+        enum:
+        - new
+        - processing
+        - completed
+        - cancelled
+        example: processing
+        type: string
+    required:
+    - status
+    type: object
+  rest.errorResponse:
+    properties:
+      code:
+        type: string
+      error:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Создание заказов, смена статуса и просмотр истории. Цены указаны в
+    копейках.
+  title: Order Service
+  version: "1.0"
+paths:
+  /api/v1/orders:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.Order'
+            type: array
+        "408":
+          description: Request Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Получить все заказы
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Укажите хотя бы одну позицию с положительной ценой и количеством
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateOrderInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.Order'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "408":
+          description: Request Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Создать заказ
+  /api/v1/orders/{id}:
+    get:
+      parameters:
+      - description: UUID заказа
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Order'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "408":
+          description: Request Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Получить заказ
+  /api/v1/orders/{id}/history:
+    get:
+      parameters:
+      - description: UUID заказа
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.StatusChange'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "408":
+          description: Request Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Получить историю статусов от первого к последнему
+  /api/v1/orders/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Из new можно перейти в processing или cancelled, из processing
+        в completed или cancelled.
+      parameters:
+      - description: UUID заказа
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Новый статус
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateStatusInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.Order'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "408":
+          description: Request Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "409":
+          description: Переход запрещён
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Изменить статус заказа
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/rest.errorResponse'
+      summary: Проверить доступность сервиса
+swagger: "2.0"

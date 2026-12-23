@@ -1,0 +1,23 @@
+[orders]
+*id {label: "uuid"}
+total_price {label: "bigint"}
+status {label: "text"}
+created_at {label: "timestamptz"}
+
+[order_items]
+*id {label: "uuid"}
++order_id {label: "uuid"}
+position {label: "integer"}
+name {label: "text"}
+quantity {label: "bigint"}
+price {label: "bigint"}
+
+[status_history]
+*id {label: "uuid"}
++order_id {label: "uuid"}
+status {label: "text"}
+changed_at {label: "timestamptz"}
+sequence {label: "bigint identity"}
+
+orders 1--* order_items
+orders 1--* status_history
