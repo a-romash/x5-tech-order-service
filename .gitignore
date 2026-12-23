@@ -4,4 +4,6 @@
 .env
 
 !docs/
+!docs/postman
+!docs/guides
 docs/*/
